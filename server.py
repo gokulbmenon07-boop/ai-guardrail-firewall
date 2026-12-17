@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import List, Optional
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -18,6 +19,15 @@ app = FastAPI(
     title="Enterprise AI Guardrail Firewall",
     description="Zero-Trust Bidirectional AI Security Gateway with OpenAI-compatible proxy",
     version="3.0.0"
+)
+
+# Allow other websites to connect to the firewall API from the browser (CORS)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Replace "*" with specific domains (e.g. ["https://yoursite.com"]) in production
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Initialize DB, Scanners & Distributed Rate Limiter
