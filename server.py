@@ -2,10 +2,11 @@ import csv
 import io
 import time
 import uuid
+from pathlib import Path
 from typing import List, Optional
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Depends
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from database import init_db, get_tenant_by_key, log_request, SessionLocal, AuditLog
@@ -70,6 +71,15 @@ async def call_llm(prompt: str, model_name: str = OLLAMA_MODEL) -> str:
     except Exception:
         pass
     return f"[Simulated AI Response] Safely processed sanitized prompt: {prompt}"
+
+# --- Dashboard UI Route ---
+@app.get("/", include_in_schema=False)
+@app.get("/dashboard", include_in_schema=False)
+async def serve_dashboard():
+    dashboard_path = Path("dashboard.html")
+    if not dashboard_path.exists():
+        raise HTTPException(status_code=404, detail="dashboard.html not found in project root")
+    return FileResponse(dashboard_path)
 
 # --- Health Check (Kubernetes / Docker Ready) ---
 @app.get("/healthz")
