@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+httpx
+pydantic
+sqlalchemy
+psycopg[binary]
+redis
+joblib
+scikit-learn
+spacy
